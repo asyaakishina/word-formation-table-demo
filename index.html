@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ОГЭ Демо: Прилагательные</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f8ff;
+            color: #2c3e50;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 5px;
+            color: #2980b9;
+        }
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+        .instructions {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        button:hover { background-color: #2980b9; }
+        button#showBtn { background-color: #9b59b6; }
+        button#showBtn:hover { background-color: #8e44ad; }
+
+        .progress {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #bdc3c7;
+            padding: 12px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+        td:first-child {
+            font-weight: bold;
+            background-color: #ecf0f1;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 16px;
+            text-align: center;
+            text-transform: lowercase;
+        }
+        input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.3);
+        }
+        .correct { background-color: #d4edda; border-color: #28a745 !important; }
+        .incorrect { background-color: #f8d7da; border-color: #e74c3c !important; }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 14px;
+            color: #95a5a6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✨ Демо: Словообразование</h1>
+        <div class="subtitle">Только прилагательные (Adjective) — 15 ключевых слов</div>
+
+        <div class="instructions">
+            🔹 Дано исходное слово. <br>
+            🔹 Введите правильное <strong>прилагательное</strong> (adjective), образованное от него.<br>
+            🔹 Пример: <code>BEAUTY → beautiful</code>
+        </div>
+
+        <div class="controls">
+            <button id="resetBtn">🔄 Начать заново</button>
+            <button id="showBtn">👁️ Показать ответы</button>
+        </div>
+
+        <div class="progress">
+            Правильно: <span id="score">0</span> / <span id="total">15</span>  
+            (<span id="percent">0</span>%)
+        </div>
+
+        <table id="demoTable">
+            <thead>
+                <tr>
+                    <th>Слово</th>
+                    <th>Прилагательное (Adjective)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Заполнится JS -->
+            </tbody>
+        </table>
+
+        <div class="footer">
+            Демо-версия тренажёра для подготовки к ОГЭ по английскому языку
+        </div>
+    </div>
+
+    <script>
+        // Подборка из 15 самых частых и важных слов для ОГЭ (только прилагательные)
+        const demoWords = [
+            { base: "BEAUTY",       adj: "beautiful" },
+            { base: "NATURE",       adj: "natural" },
+            { base: "FRIEND",       adj: "friendly" },
+            { base: "CARE",         adj: "careful, careless" },
+            { base: "SUCCESS",      adj: "successful" },
+            { base: "DANGER",       adj: "dangerous" },
+            { base: "COMFORT",      adj: "comfortable" },
+            { base: "ATTRACT",      adj: "attractive" },
+            { base: "CREATE",       adj: "creative" },
+            { base: "EDUCATE",      adj: "educational" },
+            { base: "FAME",         adj: "famous" },
+            { base: "HAPPY",        adj: "unhappy" },
+            { base: "HEALTH",       adj: "healthy, unhealthy" },
+            { base: "POWER",        adj: "powerful" },
+            { base: "TRADITION",    adj: "traditional" }
+        ];
+
+        let correctCount = 0;
+
+        function initDemo() {
+            const tbody = document.querySelector('#demoTable tbody');
+            tbody.innerHTML = '';
+
+            demoWords.forEach((item, i) => {
+                const row = document.createElement('tr');
+                
+                const baseCell = document.createElement('td');
+                baseCell.textContent = item.base;
+                row.appendChild(baseCell);
+
+                const adjCell = document.createElement('td');
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.placeholder = 'Введите прилагательное…';
+                input.dataset.correct = item.adj;
+                input.dataset.index = i;
+                input.addEventListener('blur', checkAnswer);
+                input.addEventListener('keypress', e => {
+                    if (e.key === 'Enter') input.blur();
+                });
+                adjCell.appendChild(input);
+                row.appendChild(adjCell);
+
+                tbody.appendChild(row);
+            });
+
+            updateScore();
+        }
+
+        function checkAnswer(e) {
+            const input = e.target;
+            const correctStr = input.dataset.correct;
+            const user = input.value.trim().toLowerCase();
+
+            input.classList.remove('correct', 'incorrect');
+
+            if (!user) return;
+
+            const correctList = correctStr.split(',').map(s => s.trim().toLowerCase());
+            const isCorrect = correctList.some(c => user === c || user.includes(c));
+
+            if (isCorrect) {
+                input.classList.add('correct');
+                input.disabled = true;
+                correctCount++;
+                updateScore();
+            } else {
+                input.classList.add('incorrect');
+                setTimeout(() => input.classList.remove('incorrect'), 1000);
+            }
+        }
+
+        function updateScore() {
+            document.getElementById('score').textContent = correctCount;
+            const total = demoWords.length;
+            document.getElementById('total').textContent = total;
+            const perc = Math.round((correctCount / total) * 100);
+            document.getElementById('percent').textContent = perc;
+        }
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            if (confirm('Начать заново? Весь прогресс будет сброшен.')) {
+                correctCount = 0;
+                document.querySelectorAll('input').forEach(inp => {
+                    inp.value = '';
+                    inp.disabled = false;
+                    inp.classList.remove('correct', 'incorrect');
+                });
+                updateScore();
+            }
+        });
+
+        document.getElementById('showBtn').addEventListener('click', () => {
+            document.querySelectorAll('input').forEach(inp => {
+                inp.value = inp.dataset.correct;
+                inp.classList.add('correct');
+                inp.disabled = true;
+            });
+            correctCount = demoWords.length;
+            updateScore();
+        });
+
+        window.onload = initDemo;
+    </script>
+</body>
+</html>
